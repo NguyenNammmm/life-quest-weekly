@@ -14,6 +14,8 @@ import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { systemQuestTemplate } from '@/domain/catalog/systemQuests';
 import { DomainError } from '@/domain/errors';
+import { entryDeadline } from '@/domain/services/deadlineService';
+import { formatLocalDeadline, useLocalClock } from '@/lib/useLocalClock';
 import { currentPeriodKey } from '@/domain/services/recurrence';
 import {
   canDeleteQuest,
@@ -34,7 +36,8 @@ import { useQuestStore } from '@/stores/questStore';
 import { colors, spacing } from '@/theme';
 
 export function QuestDetailScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const now = useLocalClock();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
   const questId = typeof params.id === 'string' ? params.id : '';
@@ -69,8 +72,9 @@ export function QuestDetailScreen() {
       ? null
       :         (occurrences.find(
           (item) =>
-            item.questId === quest.id && item.periodKey === currentPeriodKey(quest.recurrence, new Date()),
+            item.questId === quest.id && item.periodKey === currentPeriodKey(quest.recurrence, now),
         ) ?? null);
+  const deadline = entryDeadline({ quest, occurrence });
   const completedOccurrences = occurrences.filter(
     (item) => item.questId === quest.id && item.status === 'completed',
   ).length;
@@ -81,7 +85,7 @@ export function QuestDetailScreen() {
   const suggested = template ? templateRecommendsClass(template, classId) : false;
   const title = questTitle(quest, t);
   const description = questDescription(quest, t);
-  const canComplete = !done && !quest.archivedAt && quest.status === 'active' && !blocked;
+  const canComplete = (quest.recurrence === 'none' || occurrence !== null) && !done && !quest.archivedAt && quest.status === 'active' && !blocked;
   const canEdit = !system && quest.status === 'active' && !quest.archivedAt;
   const canArchive = canEdit;
   const canRemove = canDeleteQuest(
@@ -140,7 +144,7 @@ export function QuestDetailScreen() {
           goldLabel: t('common.gold'),
         })}
       </AppText>
-      <AppText variant="caption">{quest.dueOn ? t('quests.due', { date: quest.dueOn }) : t('quests.noDue')}</AppText>
+      <AppText variant="caption">{deadline ? `${t('quests.due', { date: formatLocalDeadline(deadline, i18n.language) })} · ${t('deadlines.endOfDay')}` : t('quests.noDue')}</AppText>
       <AppText variant="caption">{t(`quests.recurrence.${quest.recurrence}`)}</AppText>
       {quest.recurrence === 'weekly' && occurrence ? (
         <AppText variant="caption">

@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { completionTiming, deadlineStatus, entryDeadline } from '@/domain/services/deadlineService';
+import { currentPeriodKey } from '@/domain/services/recurrence';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { AppText } from '@/components/ui/AppText';
@@ -17,6 +19,7 @@ import { completeQuest } from '@/game/commands/completeQuest';
 import { questTitle } from '@/features/quests/questText';
 import { questTypeColor } from '@/features/quests/questTypeColor';
 import { usePlayerStore } from '@/stores/playerStore';
+import { formatLocalDeadline } from '@/lib/useLocalClock';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
 import { colors, spacing } from '@/theme';
@@ -27,7 +30,7 @@ interface QuestCardProps {
 }
 
 export function QuestCard({ entry, showComplete = true }: QuestCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const quests = useQuestStore((state) => state.quests);
   const classId = usePlayerStore((state) => state.character?.classId ?? null);
@@ -38,12 +41,16 @@ export function QuestCard({ entry, showComplete = true }: QuestCardProps) {
   const recurring = quest.recurrence !== 'none';
   const done = recurring ? occurrence?.status === 'completed' : quest.status === 'completed';
   const blocked = quest.questType === 'main' && requiredSubquestsOpen(quest, quests);
-  const canComplete = showComplete && !done && !quest.archivedAt && quest.status === 'active' && !blocked;
+  const current = !recurring || occurrence?.periodKey === currentPeriodKey(quest.recurrence, new Date());
+  const canComplete = showComplete && current && !done && !quest.archivedAt && quest.status === 'active' && !blocked;
   const experience = occurrence?.experienceReward ?? quest.experienceReward;
   const gold = occurrence?.goldReward ?? quest.goldReward;
   const template = quest.templateId ? systemQuestTemplate(quest.templateId) : null;
   const suggested = template ? templateRecommendsClass(template, classId) : false;
   const title = questTitle(quest, t);
+  const deadline = deadlineStatus(entry, new Date());
+  const timing = completionTiming(entry);
+  const due = entryDeadline(entry);
 
   const finish = () => {
     if (pending) {
@@ -89,7 +96,14 @@ export function QuestCard({ entry, showComplete = true }: QuestCardProps) {
             })}
           </AppText>
         </View>
-        {quest.dueOn ? <AppText variant="caption">{t('quests.due', { date: quest.dueOn })}</AppText> : null}
+        {due ? <AppText variant="caption">{t('quests.due', { date: formatLocalDeadline(due, i18n.language) })} · {t('deadlines.endOfDay')}</AppText> : null}
+        {deadline ? <AppText variant="label" color={deadline === 'overdue' ? colors.goldBright : colors.sage}>{t(`deadlines.${deadline}`)}</AppText> : null}
+        {deadline === 'overdue' ? (
+          <AppText variant="caption">
+            {t(current ? 'deadlines.recovery' : 'deadlines.expired')}
+          </AppText>
+        ) : null}
+        {timing ? <AppText variant="caption" color={colors.sage}>{t(`deadlines.${timing}`)}</AppText> : null}
         {progress ? (
           <View style={styles.progress}>
             <ProgressBar value={progress.requiredDone} max={Math.max(progress.requiredTotal, 1)} />

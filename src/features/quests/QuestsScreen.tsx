@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { localDateKey } from '@/domain/services/recurrence';
+import { deadlineEntries } from '@/domain/services/deadlineService';
 import { DestinationHeader } from '@/components/layout/DestinationHeader';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -22,11 +24,12 @@ import { QuestCard } from '@/features/quests/QuestCard';
 import { StoryBoard } from '@/features/quests/StoryBoard';
 import { catalogLabels } from '@/features/quests/questText';
 import { assignSystemQuests } from '@/game/commands/assignSystemQuests';
+import { useLocalClock } from '@/lib/useLocalClock';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
 import { colors, spacing } from '@/theme';
 
-const FILTERS: readonly QuestListFilter[] = ['all', 'today', 'main', 'side', 'weekly', 'completed'];
+const FILTERS: readonly QuestListFilter[] = ['all', 'soon', 'overdue', 'today', 'main', 'side', 'weekly', 'completed'];
 
 export function QuestsScreen() {
   const { t } = useTranslation();
@@ -45,16 +48,18 @@ export function QuestsScreen() {
     }
   }, [requested]);
   const [query, setQuery] = useState('');
-  const now = new Date();
+  const now = useLocalClock();
+  const todayKey = localDateKey(now);
 
   useFocusEffect(
     useCallback(() => {
       assignSystemQuests().catch(() => undefined);
-    }, []),
+    }, [todayKey]),
   );
 
   const labels = catalogLabels(t);
-  const entries = questEntries(quests, occurrences, filter, query, now, labels);
+  const filtered = questEntries(quests, occurrences, filter, query, now, labels);
+  const entries = filter === 'soon' || filter === 'overdue' ? deadlineEntries(filtered, now, quests) : filtered;
   const showDashboard = filter === 'all' && query.trim().length === 0;
   const activeCount = quests.filter((quest) => quest.status === 'active' && !quest.archivedAt).length;
 
@@ -94,6 +99,7 @@ export function QuestsScreen() {
               accessibilityState={{ selected }}
               onPress={() => {
                 setFilter(item);
+                router.setParams({ filter: item });
               }}
               style={({ pressed }) => [
                 styles.filter,
@@ -107,7 +113,7 @@ export function QuestsScreen() {
                 numberOfLines={2}
                 style={styles.filterLabel}
               >
-                {t(`quests.filters.${item}`)}
+                {item === 'soon' || item === 'overdue' ? t(`deadlines.${item}`) : t(`quests.filters.${item}`)}
               </AppText>
             </Pressable>
           );
@@ -122,7 +128,7 @@ export function QuestsScreen() {
             icon="map-outline"
             message={t('quests.emptyMessage')}
             title={
-              query.trim().length > 0 ? t('quests.empty.search') : t(`quests.empty.${filter === 'all' ? 'search' : filter}`)
+              query.trim().length > 0 ? t('quests.empty.search') : filter === 'soon' || filter === 'overdue' ? t('deadlines.empty') : t(`quests.empty.${filter === 'all' ? 'search' : filter}`)
             }
           />
         </Panel>

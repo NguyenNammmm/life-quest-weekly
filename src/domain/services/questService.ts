@@ -1,3 +1,4 @@
+import { deadlineStatus } from '@/domain/services/deadlineService';
 import { applyExperience } from '@/domain/services/levelService';
 import { passiveExperienceShares } from '@/domain/services/passiveService';
 import { SYSTEM_QUEST_TEMPLATES } from '@/domain/catalog/systemQuests';
@@ -76,7 +77,7 @@ export interface MainQuestProgress {
   ratio: number;
 }
 
-export type QuestListFilter = 'all' | 'today' | 'main' | 'side' | 'weekly' | 'completed';
+export type QuestListFilter = 'all' | 'soon' | 'overdue' | 'today' | 'main' | 'side' | 'weekly' | 'completed';
 
 export interface QuestEntry {
   quest: Quest;
@@ -415,6 +416,9 @@ export function planOccurrences(
       continue;
     }
     const key = periodKey(quest.recurrence, now);
+    if (quest.source === 'system' && quest.assignedPeriod !== key) {
+      continue;
+    }
     const identity = `${quest.id}:${key}`;
     if (known.has(identity)) {
       continue;
@@ -507,6 +511,21 @@ export function questEntries(
       const rightTime = right.occurrence?.completedAt ?? right.quest.completedAt ?? '';
       return rightTime.localeCompare(leftTime);
     });
+  }
+
+  if (filter === 'soon' || filter === 'overdue') {
+    const current = visible
+      .filter((quest) => quest.status === 'active' && !quest.archivedAt && isAssignedNow(quest, now))
+      .map((quest) => ({ quest, occurrence: currentOccurrence(quest, occurrences, now) }));
+    const oldOccurrences = filter === 'overdue' ? occurrences
+      .filter((occurrence) => occurrence.status === 'active')
+      .flatMap((occurrence) => {
+        const quest = visible.find((item) => item.id === occurrence.questId);
+        if (!quest || quest.recurrence === 'none' || quest.status !== 'active' || quest.archivedAt ||
+            occurrence.periodKey === periodKey(quest.recurrence, now)) return [];
+        return [{ quest, occurrence }];
+      }) : [];
+    return [...current, ...oldOccurrences].filter((entry) => deadlineStatus(entry, now) === filter);
   }
 
   return visible

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
+import { completionEntry, completionTiming } from '@/domain/services/deadlineService';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
@@ -44,6 +45,9 @@ export function RewardNotice() {
   }
 
   const completion = notice.source === 'quest' ? notice.completion : null;
+  const timing = completion && notice.source === 'quest'
+    ? completionTiming(completionEntry(notice.quest, completion))
+    : null;
   const points = formatNumber(notice.pointsEarned);
   const levelMessage =
     notice.levelsGained > 1
@@ -67,6 +71,7 @@ export function RewardNotice() {
             <>
               <AppText variant="label">{t('quests.notice.title')}</AppText>
               <AppText variant="heading">{questTitle(notice.quest, t)}</AppText>
+              {timing ? <AppText variant="label">{t(`deadlines.${timing}`)}</AppText> : null}
               <RewardLine label={t('quests.notice.base')} value={t('quests.notice.exp', { exp: formatNumber(completion.baseExperience) })} />
               {completion.bonusLines.map((line, index) => (
                 <RewardLine

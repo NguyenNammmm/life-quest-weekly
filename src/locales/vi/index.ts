@@ -1,6 +1,33 @@
 import type { Locale } from '@/locales/en';
 
 export const vi: Locale = {
+  questDateShortcuts: { today: 'Hôm nay', tomorrow: 'Ngày mai', sunday: 'Chủ nhật này' },
+  weeklyFocus: {
+    priority: 'Việc nên làm trước',
+    reminder: 'Khung giờ quen thuộc',
+    reminderBody: 'Bạn thường hoàn thành nhiệm vụ từ {{hour}}:00 đến {{hour}}:59.',
+    open: 'Xem chi tiết',
+    all: 'Xem tất cả nhiệm vụ',
+    today: 'Hôm nay',
+    tomorrow: 'Ngày mai',
+    yesterday: 'Hôm qua',
+    weekly: 'Tuần này',
+    unavailable: 'Chưa có nhiệm vụ đến hạn trong tuần.',
+    recorded: 'Số nhiệm vụ hoàn thành đúng hạn trên tổng số đến hạn tuần này.',
+    reviewOverdue: 'Xem việc quá hạn · {{count}}',
+    other: 'Nhiệm vụ khác',
+  },
+  deadlines: {
+    soon: 'Đến hạn tuần này',
+    overdue: 'Đã quá hạn',
+    onTime: 'Hoàn thành đúng hạn',
+    late: 'Hoàn thành sau hạn',
+    endOfDay: 'Hết ngày',
+    empty: 'Chưa có nhiệm vụ đến hạn',
+    emptyBody: 'Chọn ngày đến hạn khi tạo nhiệm vụ tiếp theo.',
+    recovery: 'Bạn vẫn có thể hoàn thành nhiệm vụ và nhận thưởng.',
+    expired: 'Kỳ này đã kết thúc. Xem nhiệm vụ đang mở để tiếp tục kỳ mới.',
+  },
   navigation: {
     home: 'Trang chủ',
     quests: 'Nhiệm vụ',
