@@ -1,5 +1,17 @@
 # Đề 01 — Handoff cho QA và triển khai
 
+## Từ bản gốc đến bản phát hành
+
+Trong phiên QA với hai nhiệm vụ giả, vị trí dọc của nhiệm vụ đến hạn ở bản gốc là 1.118 px trên desktop 1440 × 900 và 1.392 px trên điện thoại 375 × 812. Người chơi phải cuộn qua hồ sơ và bảng thống kê để thấy việc cụ thể. Bản phát hành đưa tên việc, hạn và hành động hoàn thành vào màn hình đầu. Hai ảnh dưới đây minh họa thứ tự nội dung trên cùng kích thước màn hình, với hai tài khoản thử và hai ngôn ngữ khác nhau. [Nhật ký kiểm thử production](../qa/QA-REDESIGN.md)
+
+| Bản gốc | Bản phát hành |
+| --- | --- |
+| <img src="../qa/baseline-mobile.png" width="245" alt="Trang chủ cũ mở bằng hồ sơ và thống kê"> | <img src="../qa/home-mobile.png" width="245" alt="Trang chủ mới mở bằng một nhiệm vụ đến hạn cùng hành động"> |
+
+Ở vòng prototype, QA yêu cầu sửa hàng nhiệm vụ bị ép ngang ở 375 px, nhãn “hôm nay” dùng sai cho việc khác ngày và trạng thái lưu khi mới có dữ liệu minh họa. Sau vòng sửa, QA thử lại ở 320, 375 và 1.440 px, cả hai ngôn ngữ, thao tác bàn phím và luồng hoàn thành sau hạn. Phần bên dưới ghi lại thiết kế ban đầu để đối chiếu với bản chạy thật.
+
+## Bản mẫu tương tác
+
 Mở `index.html` bằng trình duyệt; đổi kích thước cửa sổ để xem web/mobile. Đây là bản mẫu độc lập, dữ liệu tĩnh, không gọi Supabase. Nút hoàn thành mô phỏng kết quả ngay; các điểm đến ngoài Home/Quests và tạo quest bị vô hiệu có chủ đích. Làm mới trang hoặc nút đặt lại trả dữ liệu mẫu. Font Be Vietnam Pro tải qua Google Fonts, có fallback sans-serif khi offline.
 
 Bản mẫu dùng đồng hồ cố định 04/12/2026 (thứ Sáu): quest đầu có hạn hôm đó, quest đi bộ hạn 03/12 và quest đọc sách hạn 06/12 (Chủ nhật). Nhãn, lời nhắc và bộ lọc tính từ ngày này, không phản ánh ngày hiện tại. Ở 375px và 320px, hàng nhiệm vụ xếp thông tin, trạng thái và hành động thành các dòng riêng. Khi đóng hộp thoại bằng nút hoặc Escape, focus trở về hàng quest nếu còn hiển thị, hoặc điều khiển điều hướng gần nhất. Trạng thái đúng hạn/trễ được giữ trong phiên mẫu, không lưu bền vững.
