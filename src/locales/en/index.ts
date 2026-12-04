@@ -1,6 +1,7 @@
 export const en = {
   questDateShortcuts: { today: 'Today', tomorrow: 'Tomorrow', sunday: 'This Sunday' },
   weeklyFocus: {
+    planPrompt: 'When will you start? For example, after dinner I’ll review five words.',
     priority: 'Up next',
     reminder: 'Your usual hour',
     reminderBody: 'You often finish quests between {{hour}}:00 and {{hour}}:59.',
@@ -27,6 +28,9 @@ export const en = {
     expired: 'This period has ended. Check your active quests for the next one.',
   },
   navigation: {
+    shortCharacter: 'Hero',
+    shortRewards: 'Loot',
+    shortProgress: 'Stats',
     home: 'Home',
     quests: 'Quests',
     campaign: 'Story',

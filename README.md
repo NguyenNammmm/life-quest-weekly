@@ -1,5 +1,13 @@
 # LifeQuest
 
+This fork adds a weekly deadline view to Home and Quests. Try it with a
+LifeQuest account in the [public demo](https://lifequest-tuan-nay.handy-frog-9434.chatgpt.site/).
+The demo uses the base project's shared Supabase backend. Changes to an
+existing character also appear in the original app.
+
+See [Đề 01](docs/DE_01.md) for the research and evaluation plan. To check
+the deadline rules, run `npx tsx scripts/check-deadlines.ts`.
+
 **LifeQuest** is a dark fantasy RPG for real-life effort. Turn daily activities into quests, earn EXP and gold, level up a character, unlock skills on a branching tree, buy equipment, clear a Story campaign, and track achievements — with a **cloud save per account** (Supabase Auth + Postgres).
 
 <table>

@@ -40,6 +40,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build:web": "expo export -p web",
+    "build:sites": "expo export -p web && node scripts/prepare-sites.mjs",
     "typecheck": "tsc --noEmit",
     "build:android:apk": "npx eas-cli build --platform android --profile preview",
     "build:android:status": "npx eas-cli build:list --platform android --limit 5"

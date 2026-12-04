@@ -31,7 +31,7 @@ import { questEntries, requiredSubquestsOpen, type QuestEntry } from '@/domain/s
 import { localDateKey, periodKey } from '@/domain/services/recurrence';
 import { ActivityOverview } from '@/features/home/ActivityOverview';
 import { QuestCard } from '@/features/quests/QuestCard';
-import { questTitle } from '@/features/quests/questText';
+import { questDescription, questTitle } from '@/features/quests/questText';
 import { DomainError } from '@/domain/errors';
 import { completeQuest } from '@/game/commands/completeQuest';
 import { assignSystemQuests } from '@/game/commands/assignSystemQuests';
@@ -92,6 +92,7 @@ export function HomeScreen() {
   );
   const attention = deadlineEntries(entries, now, quests);
   const priority = attention[0];
+  const description = priority ? questDescription(priority.quest, t) : '';
   const preferredHour = preferredCompletionHour(completions);
   const overdue = questEntries(quests, occurrences, 'overdue', '', now).length;
   const others = entries.filter((entry) => entry.quest.id !== priority?.quest.id).slice(0, 3);
@@ -228,6 +229,11 @@ export function HomeScreen() {
                   <AppText variant="title" color={colors.ivory} numberOfLines={3}>
                     {questTitle(priority.quest, t)}
                   </AppText>
+                  {description ? (
+                    <AppText variant="body" color={colors.parchment} numberOfLines={3}>
+                      {description}
+                    </AppText>
+                  ) : null}
                   <View style={styles.meta}>
                     <Ionicons name="time-outline" size={16} color={colors.gold} />
                     <AppText variant="body" color={colors.parchment} style={{ flex: 1 }}>

@@ -3,6 +3,7 @@ import type { Locale } from '@/locales/en';
 export const vi: Locale = {
   questDateShortcuts: { today: 'Hôm nay', tomorrow: 'Ngày mai', sunday: 'Chủ nhật này' },
   weeklyFocus: {
+    planPrompt: 'Bạn sẽ bắt đầu khi nào? Ví dụ, sau bữa tối mình sẽ ôn 5 từ mới.',
     priority: 'Việc nên làm trước',
     reminder: 'Khung giờ quen thuộc',
     reminderBody: 'Bạn thường hoàn thành nhiệm vụ từ {{hour}}:00 đến {{hour}}:59.',
@@ -29,6 +30,9 @@ export const vi: Locale = {
     expired: 'Kỳ này đã kết thúc. Xem nhiệm vụ đang mở để tiếp tục kỳ mới.',
   },
   navigation: {
+    shortCharacter: 'Nhân vật',
+    shortRewards: 'Thưởng',
+    shortProgress: 'Tiến độ',
     home: 'Trang chủ',
     quests: 'Nhiệm vụ',
     campaign: 'Câu chuyện',

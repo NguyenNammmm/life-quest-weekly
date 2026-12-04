@@ -109,6 +109,7 @@ export function QuestFormScreen({ questId }: QuestFormScreenProps) {
         <TextField
           label={t('quests.form.description')}
           multiline
+          placeholder={t('weeklyFocus.planPrompt')}
           onChangeText={setDescription}
           value={description}
         />
