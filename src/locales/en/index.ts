@@ -1,5 +1,6 @@
 export const en = {
   questDateShortcuts: { today: 'Today', tomorrow: 'Tomorrow', sunday: 'This Sunday' },
+  homeVisual: { eyebrow: 'ADVENTURER’S JOURNAL', title: 'This week’s journey', subtitle: 'One step each day, a journey unfolds.', week: 'YOUR WEEK AT A GLANCE', weekHint: 'By due date for saved quests', dayLegend: 'Completed / due · — no deadlines', dayA11y: '{{day}}: {{count}} quests due, {{done}} completed, {{late}} completed late', next: 'UP NEXT', noDeadline: 'No deadline', detail: 'Details', progress: 'ON-TIME PROGRESS' },
   weeklyFocus: {
     planPrompt: 'When will you start? For example, after dinner I’ll review five words.',
     priority: 'Up next',
@@ -17,6 +18,9 @@ export const en = {
     other: 'More quests',
   },
   deadlines: {
+    dueToday: 'Due today',
+    withinSixHours: '6 hours or less left',
+    withinThreeHours: '3 hours or less left',
     soon: 'Due this week',
     overdue: 'Overdue',
     onTime: 'Completed on time',
@@ -27,6 +31,8 @@ export const en = {
     recovery: 'You can still finish this quest and earn its reward.',
     expired: 'This period has ended. Check your active quests for the next one.',
   },
+  journalVisual: { openDetail: 'Open details for {{title}}', filterLabel: 'Browse quests', nextAction: 'Your next action', nextActionHint: 'Start with one quest that needs your attention.' },
+  weeklyIntention: { title: 'This week’s intention', add: 'Set intention', edit: 'Edit', empty: 'Choose one intention for the week ahead.', input: 'This week’s intention', placeholder: 'What matters to you this week?', count: '{{count}} / 120', save: 'Save', saving: 'Saving…', cancel: 'Cancel', clear: 'Clear', loading: 'Loading…', loadError: 'Could not load your intention.', saveError: 'Could not save. Please try again.', retry: 'Retry' },
   navigation: {
     shortCharacter: 'Hero',
     shortRewards: 'Loot',
@@ -40,6 +46,8 @@ export const en = {
     settings: 'Settings',
   },
   auth: {
+    journeyTitle: 'Your weekly quest journal',
+    connectionError: 'Couldn’t connect. Please try again.',
     signIn: 'Sign in',
     signUp: 'Create account',
     signInBody: 'Sign in to keep your quest on this account.',

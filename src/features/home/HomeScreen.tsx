@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { CharacterMark } from '@/components/character/CharacterMark';
@@ -23,6 +23,7 @@ import {
   deadlineEntries,
   deadlineStatus,
   entryDeadline,
+  closingWindow,
   preferredCompletionHour,
   weeklyDeadlineProgress,
 } from '@/domain/services/deadlineService';
@@ -30,7 +31,8 @@ import { experienceToAdvance } from '@/domain/services/levelService';
 import { questEntries, requiredSubquestsOpen, type QuestEntry } from '@/domain/services/questService';
 import { localDateKey, periodKey } from '@/domain/services/recurrence';
 import { ActivityOverview } from '@/features/home/ActivityOverview';
-import { QuestCard } from '@/features/quests/QuestCard';
+import { WeeklyIntention } from '@/features/home/WeeklyIntention';
+import { WeekStrip } from '@/features/home/WeekStrip';
 import { questDescription, questTitle } from '@/features/quests/questText';
 import { DomainError } from '@/domain/errors';
 import { completeQuest } from '@/game/commands/completeQuest';
@@ -95,7 +97,13 @@ export function HomeScreen() {
   const description = priority ? questDescription(priority.quest, t) : '';
   const preferredHour = preferredCompletionHour(completions);
   const overdue = questEntries(quests, occurrences, 'overdue', '', now).length;
-  const others = entries.filter((entry) => entry.quest.id !== priority?.quest.id).slice(0, 3);
+  const others = [...attention, ...entries]
+    .filter(
+      (entry, index, all) =>
+        entry.quest.id !== priority?.quest.id &&
+        all.findIndex((item) => item.quest.id === entry.quest.id) === index,
+    )
+    .slice(0, 3);
   const required = experienceToAdvance(character.level);
   const className = character.classId ? t(`classes.${character.classId}.name`) : t('character.unchosen');
   const recorded = quests.flatMap<QuestEntry>((quest) =>
@@ -109,7 +117,7 @@ export function HomeScreen() {
   const weekPanel = (
     <Panel>
       <AppText variant="label" color={colors.gold}>
-        {t('weeklyFocus.weekly')}
+        {t('homeVisual.progress')}
       </AppText>
       {weekly.total > 0 ? (
         <>
@@ -141,6 +149,9 @@ export function HomeScreen() {
     else dueLabel = formatLocalDeadline(dueOn, i18n.language);
   }
   const isOverdue = priority ? deadlineStatus(priority, now) === 'overdue' : false;
+  const priorityStatus = isOverdue
+    ? 'overdue'
+    : (closingWindow(priority ? entryDeadline(priority) : null, now) ?? 'soon');
   const blocked = priority ? requiredSubquestsOpen(priority.quest, quests) : false;
   const currentOccurrence =
     priority?.quest.recurrence === 'none' ||
@@ -203,68 +214,93 @@ export function HomeScreen() {
   return (
     <Screen>
       <DestinationHeader
-        eyebrow={t('home.eyebrow')}
-        title={t('home.title')}
-        subtitle={t('home.subtitle')}
+        eyebrow={new Intl.DateTimeFormat(i18n.language, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        }).format(now)}
+        title={t('homeVisual.title')}
       />
       <ResponsiveColumns
         main={
           <>
             {priority ? (
               <View style={styles.section}>
-                <Panel style={styles.hero}>
-                  <View style={styles.heroTop}>
-                    <View style={styles.heroLabel}>
-                      <Ionicons name="sparkles-outline" size={16} color={colors.gold} />
-                      <AppText variant="label" color={colors.gold}>
-                        {t('weeklyFocus.priority')}
+                <ImageBackground
+                  source={require('../../../assets/journey-dawn.jpg')}
+                  resizeMode="cover"
+                  style={styles.hero}
+                  imageStyle={styles.heroImage}
+                >
+                  <View style={styles.heroContent}>
+                    <View style={styles.heroTop}>
+                      <View style={styles.heroLabel}>
+                        <Ionicons name="sparkles-outline" size={16} color={colors.gold} />
+                        <AppText variant="label" color={colors.gold}>
+                          {t('weeklyFocus.priority')}
+                        </AppText>
+                      </View>
+                      <View style={[styles.status, isOverdue && styles.statusLate]}>
+                        <AppText variant="label" color={isOverdue ? '#E8AAA0' : colors.goldBright}>
+                          {t(`deadlines.${priorityStatus}`)}
+                        </AppText>
+                      </View>
+                    </View>
+                    <AppText variant="title" color={colors.ivory} numberOfLines={3}>
+                      {questTitle(priority.quest, t)}
+                    </AppText>
+                    {description ? (
+                      <AppText variant="body" color={colors.parchment} numberOfLines={3}>
+                        {description}
+                      </AppText>
+                    ) : null}
+                    <View style={styles.meta}>
+                      <Ionicons name="time-outline" size={16} color={colors.gold} />
+                      <AppText variant="body" color={colors.parchment} style={{ flex: 1 }}>
+                        {dueLabel} · {t('deadlines.endOfDay')}
                       </AppText>
                     </View>
-                    <View style={[styles.status, isOverdue && styles.statusLate]}>
-                      <AppText variant="label" color={isOverdue ? '#E8AAA0' : colors.goldBright}>
-                        {t(isOverdue ? 'deadlines.overdue' : 'deadlines.soon')}
+                    {currentOccurrence ? (
+                      <AppText variant="caption">
+                        {t('quests.reward', {
+                          exp: formatNumber(
+                            priority.occurrence?.experienceReward ?? priority.quest.experienceReward,
+                          ),
+                          gold: formatNumber(priority.occurrence?.goldReward ?? priority.quest.goldReward),
+                          goldLabel: t('common.gold'),
+                        })}
                       </AppText>
+                    ) : null}
+                    {isOverdue ? <AppText variant="caption">{t(currentOccurrence ? 'deadlines.recovery' : 'deadlines.expired')}</AppText> : null}
+                    <View style={styles.heroActions}>
+                      {canComplete ? (
+                        <Pressable
+                          accessibilityRole="button"
+                          disabled={pending}
+                          onPress={finish}
+                          style={styles.actionPrimary}
+                        >
+                          <Ionicons name="checkmark" size={18} color={colors.ink} />
+                          <AppText variant="label" color={colors.ink}>
+                            {pending ? t('quests.completing') : t('quests.complete')}
+                          </AppText>
+                        </Pressable>
+                      ) : null}
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => router.push(`/quest/${priority.quest.id}`)}
+                        style={styles.actionLink}
+                      >
+                        <AppText variant="label" color={colors.goldBright}>
+                          {t('weeklyFocus.open')}
+                        </AppText>
+                        <Ionicons name="arrow-forward" size={16} color={colors.goldBright} />
+                      </Pressable>
                     </View>
+                    {blocked ? <AppText variant="caption">{t('quests.blocked')}</AppText> : null}
+                    <InlineFeedback message={error} tone="danger" />
                   </View>
-                  <AppText variant="title" color={colors.ivory} numberOfLines={3}>
-                    {questTitle(priority.quest, t)}
-                  </AppText>
-                  {description ? (
-                    <AppText variant="body" color={colors.parchment} numberOfLines={3}>
-                      {description}
-                    </AppText>
-                  ) : null}
-                  <View style={styles.meta}>
-                    <Ionicons name="time-outline" size={16} color={colors.gold} />
-                    <AppText variant="body" color={colors.parchment} style={{ flex: 1 }}>
-                      {dueLabel} · {t('deadlines.endOfDay')}
-                    </AppText>
-                  </View>
-                  <AppText variant="caption">
-                    {t('quests.reward', {
-                      exp: formatNumber(
-                        priority.occurrence?.experienceReward ?? priority.quest.experienceReward,
-                      ),
-                      gold: formatNumber(priority.occurrence?.goldReward ?? priority.quest.goldReward),
-                      goldLabel: t('common.gold'),
-                    })}
-                  </AppText>
-                  {isOverdue ? <AppText variant="caption">{t('deadlines.recovery')}</AppText> : null}
-                  {canComplete ? (
-                    <Button
-                      disabled={pending}
-                      label={pending ? t('quests.completing') : t('quests.complete')}
-                      onPress={finish}
-                    />
-                  ) : null}
-                  {blocked ? <AppText variant="caption">{t('quests.blocked')}</AppText> : null}
-                  <Button
-                    tone="secondary"
-                    label={t('weeklyFocus.open')}
-                    onPress={() => router.push(`/quest/${priority.quest.id}`)}
-                  />
-                  <InlineFeedback message={error} tone="danger" />
-                </Panel>
+                </ImageBackground>
                 {!isOverdue && preferredHour !== null ? (
                   <View style={styles.reminder}>
                     <Ionicons name="notifications-outline" size={20} color={colors.gold} />
@@ -291,17 +327,52 @@ export function HomeScreen() {
                 <Button label={t('quests.create')} onPress={() => router.push('/quest/edit')} />
               </Panel>
             )}
+            <WeeklyIntention now={now} />
+            <WeekStrip entries={recorded} now={now} />
             {mode === 'mobile' ? weekPanel : null}
-            <View style={styles.section}>
-              {others.length ? <SectionHeader title={t('weeklyFocus.other')} /> : null}
-              {others.map((entry) => (
-                <QuestCard entry={entry} key={entry.occurrence?.id ?? entry.quest.id} />
-              ))}
-              <Button
-                tone="secondary"
-                label={t('weeklyFocus.all')}
-                onPress={() => router.push('/quests?filter=all')}
-              />
+            <View style={styles.nextSection}>
+              <View style={styles.nextHeading}>
+                <AppText variant="label" color={colors.gold}>
+                  {t('homeVisual.next')}
+                </AppText>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/quests?filter=all')}
+                  style={styles.actionLink}
+                >
+                  <AppText variant="label" color={colors.goldBright}>
+                    {t('weeklyFocus.all')}
+                  </AppText>
+                  <Ionicons name="arrow-forward" size={16} color={colors.goldBright} />
+                </Pressable>
+              </View>
+              {others.map((entry) => {
+                const due = entryDeadline(entry);
+                return (
+                  <Pressable
+                    key={entry.occurrence?.id ?? entry.quest.id}
+                    accessibilityRole="button"
+                    onPress={() => router.push(`/quest/${entry.quest.id}`)}
+                    style={styles.questRow}
+                  >
+                    <View style={styles.rowIcon}>
+                      <Ionicons name="bookmark-outline" size={18} color={colors.gold} />
+                    </View>
+                    <View style={styles.rowText}>
+                      <AppText variant="heading" numberOfLines={2}>
+                        {questTitle(entry.quest, t)}
+                      </AppText>
+                      <AppText variant="caption">
+                        {due ? formatLocalDeadline(due, i18n.language) : t('homeVisual.noDeadline')}
+                        {deadlineStatus(entry, now)
+                          ? ` · ${t(`deadlines.${deadlineStatus(entry, now)}`)}`
+                          : ''}
+                      </AppText>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.gold} />
+                  </Pressable>
+                );
+              })}
             </View>
             <ActivityOverview />
           </>
@@ -324,13 +395,66 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  heroActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  actionPrimary: {
+    minHeight: 44,
+    paddingHorizontal: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.gold,
+    borderRadius: 4,
+  },
+  actionLink: {
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  nextSection: { gap: spacing.xs },
+  nextHeading: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  questRow: {
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+  },
+  rowIcon: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#29251B',
+    borderRadius: 4,
+  },
+  rowText: { flex: 1, gap: spacing.xs },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   section: { gap: spacing.md },
   hero: {
-    borderColor: colors.goldDeep,
     backgroundColor: '#211D15',
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  heroImage: { borderRadius: 6, width: '100%', height: '100%' },
+  heroContent: {
     padding: spacing.xl,
-    gap: spacing.lg,
+    gap: spacing.md,
+    backgroundColor: 'rgba(11, 10, 8, 0.52)',
   },
   heroTop: {
     flexDirection: 'row',

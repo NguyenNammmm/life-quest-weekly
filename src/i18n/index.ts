@@ -1,4 +1,3 @@
-import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -10,14 +9,12 @@ import { en } from '@/locales/en';
 import { vi } from '@/locales/vi';
 import { useSettingsStore } from '@/stores/settingsStore';
 
-const deviceLanguage: AppLanguage = getLocales()[0]?.languageCode === 'vi' ? 'vi' : 'en';
-
 void i18n.use(initReactI18next).init({
   resources: {
     en: { translation: en },
     vi: { translation: vi },
   },
-  lng: deviceLanguage,
+  lng: useSettingsStore.getState().language,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
   returnNull: false,

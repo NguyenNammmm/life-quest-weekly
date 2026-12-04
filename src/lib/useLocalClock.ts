@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-/** Refresh the local calendar at midnight and when the app returns to foreground. */
+/** Refresh visible reminders when the local deadline window changes. */
 export function useLocalClock(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const timer = setTimeout(() => setNow(new Date()), Math.max(1000, next.getTime() - Date.now() + 100));
+    const nextBoundary =
+      [6, 3, 0].map((hours) => next.getTime() - hours * 3_600_000).find((time) => time > now.getTime()) ??
+      next.getTime();
+    const timer = setTimeout(() => setNow(new Date()), Math.max(100, nextBoundary - Date.now() + 100));
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') setNow(new Date());
     });

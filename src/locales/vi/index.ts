@@ -2,6 +2,7 @@ import type { Locale } from '@/locales/en';
 
 export const vi: Locale = {
   questDateShortcuts: { today: 'Hôm nay', tomorrow: 'Ngày mai', sunday: 'Chủ nhật này' },
+  homeVisual: { eyebrow: 'NHẬT KÝ NHÀ THÁM HIỂM', title: 'Hành trình tuần này', subtitle: 'Mỗi ngày một bước, hành trình dần mở ra.', week: 'NHỊP ĐỘ TUẦN NÀY', weekHint: 'Theo ngày đến hạn của nhiệm vụ đã lưu', dayLegend: 'Số đã hoàn thành / số đến hạn · — không có hạn', dayA11y: '{{day}}: {{count}} nhiệm vụ đến hạn, {{done}} đã hoàn thành, {{late}} hoàn thành trễ', next: 'NHIỆM VỤ TIẾP THEO', noDeadline: 'Chưa đặt hạn', detail: 'Chi tiết', progress: 'TIẾN ĐỘ ĐÚNG HẠN' },
   weeklyFocus: {
     planPrompt: 'Bạn sẽ bắt đầu khi nào? Ví dụ, sau bữa tối mình sẽ ôn 5 từ mới.',
     priority: 'Việc nên làm trước',
@@ -19,6 +20,9 @@ export const vi: Locale = {
     other: 'Nhiệm vụ khác',
   },
   deadlines: {
+    dueToday: 'Hết hạn hôm nay',
+    withinSixHours: 'Còn tối đa 6 giờ',
+    withinThreeHours: 'Còn tối đa 3 giờ',
     soon: 'Đến hạn tuần này',
     overdue: 'Đã quá hạn',
     onTime: 'Hoàn thành đúng hạn',
@@ -29,6 +33,8 @@ export const vi: Locale = {
     recovery: 'Bạn vẫn có thể hoàn thành nhiệm vụ và nhận thưởng.',
     expired: 'Kỳ này đã kết thúc. Xem nhiệm vụ đang mở để tiếp tục kỳ mới.',
   },
+  journalVisual: { openDetail: 'Xem chi tiết {{title}}', filterLabel: 'Lọc nhiệm vụ', nextAction: 'Việc tiếp theo của bạn', nextActionHint: 'Bắt đầu với một nhiệm vụ cần bạn chú ý.' },
+  weeklyIntention: { title: 'Đích đến tuần này', add: 'Đặt đích đến', edit: 'Sửa', empty: 'Chọn một đích đến cho tuần này.', input: 'Đích đến tuần này', placeholder: 'Điều gì quan trọng với bạn tuần này?', count: '{{count}} / 120', save: 'Lưu', saving: 'Đang lưu…', cancel: 'Hủy', clear: 'Xóa nội dung', loading: 'Đang tải…', loadError: 'Chưa tải được đích đến.', saveError: 'Chưa lưu được. Hãy thử lại.', retry: 'Thử lại' },
   navigation: {
     shortCharacter: 'Nhân vật',
     shortRewards: 'Thưởng',
@@ -42,6 +48,8 @@ export const vi: Locale = {
     settings: 'Cài đặt',
   },
   auth: {
+    journeyTitle: 'Nhật ký hành trình',
+    connectionError: 'Chưa thể kết nối. Vui lòng thử lại.',
     signIn: 'Đăng nhập',
     signUp: 'Tạo tài khoản',
     signInBody: 'Đăng nhập để giữ nhiệm vụ trên tài khoản này.',

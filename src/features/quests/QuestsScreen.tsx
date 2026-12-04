@@ -62,6 +62,11 @@ export function QuestsScreen() {
   const entries = filter === 'soon' || filter === 'overdue' ? deadlineEntries(filtered, now, quests) : filtered;
   const showDashboard = filter === 'all' && query.trim().length === 0;
   const activeCount = quests.filter((quest) => quest.status === 'active' && !quest.archivedAt).length;
+  // Counts use the same unsearched selectors as the filter destinations.
+  const soon = questEntries(quests, occurrences, 'soon', '', now, labels);
+  const overdue = questEntries(quests, occurrences, 'overdue', '', now, labels);
+  const attention = deadlineEntries([...soon, ...overdue], now, quests);
+  const priority = attention[0] ?? null;
 
   return (
     <Screen>
@@ -70,25 +75,22 @@ export function QuestsScreen() {
         title={t('quests.title')}
         subtitle={t('quests.subtitle')}
       />
-      <Button
-        label={t('quests.create')}
-        onPress={() => {
-          router.push('/quest/edit');
-        }}
-      />
-      <Button
-        label={t('quests.board.open')}
-        onPress={() => {
-          router.push('/quest/board');
-        }}
-        tone="secondary"
-      />
+      <View style={styles.toolbar}>
+        <View style={styles.toolbarButton}>
+          <Button label={t('quests.create')} onPress={() => router.push('/quest/edit')} />
+        </View>
+        <View style={styles.toolbarButton}>
+          <Button label={t('quests.board.open')} onPress={() => router.push('/quest/board')} tone="secondary" />
+        </View>
+      </View>
       <TextField
         label={t('quests.searchLabel')}
         onChangeText={setQuery}
         placeholder={t('quests.searchPlaceholder')}
+        autoCapitalize="none"
         value={query}
       />
+      <AppText variant="label">{t('journalVisual.filterLabel')}</AppText>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
         {FILTERS.map((item) => {
           const selected = item === filter;
@@ -113,7 +115,9 @@ export function QuestsScreen() {
                 numberOfLines={2}
                 style={styles.filterLabel}
               >
-                {item === 'soon' || item === 'overdue' ? t(`deadlines.${item}`) : t(`quests.filters.${item}`)}
+                {item === 'soon' || item === 'overdue'
+                  ? `${t(`deadlines.${item}`)} · ${formatNumber(item === 'soon' ? soon.length : overdue.length)}`
+                  : t(`quests.filters.${item}`)}
               </AppText>
             </Pressable>
           );
@@ -121,7 +125,7 @@ export function QuestsScreen() {
       </ScrollView>
 
       {showDashboard ? (
-        <Dashboard activeCount={activeCount} now={now} />
+        <Dashboard activeCount={activeCount} now={now} priority={priority} />
       ) : entries.length === 0 ? (
         <Panel>
           <EmptyState
@@ -147,7 +151,7 @@ export function QuestsScreen() {
   );
 }
 
-function Dashboard({ activeCount, now }: { activeCount: number; now: Date }) {
+function Dashboard({ activeCount, now, priority }: { activeCount: number; now: Date; priority: QuestEntry | null }) {
   const { t } = useTranslation();
   const quests = useQuestStore((state) => state.quests);
   const occurrences = useQuestStore((state) => state.occurrences);
@@ -155,6 +159,9 @@ function Dashboard({ activeCount, now }: { activeCount: number; now: Date }) {
   const sections = questLogSections(quests, occurrences, now, labels);
   const recent = recentCompletions(quests, occurrences, 5);
   const empty = quests.length === 0;
+  const withoutPriority = (entries: QuestEntry[]) => entries.filter((entry) =>
+    (entry.occurrence?.id ?? entry.quest.id) !== (priority?.occurrence?.id ?? priority?.quest.id),
+  );
 
   if (empty) {
     return (
@@ -167,15 +174,22 @@ function Dashboard({ activeCount, now }: { activeCount: number; now: Date }) {
   return (
     <View style={styles.list}>
       <SectionHeader aside={formatNumber(activeCount)} title={t('quests.dashboard.summary')} />
+      {priority ? (
+        <View style={styles.focus}>
+          <SectionHeader title={t('journalVisual.nextAction')} />
+          <AppText variant="caption">{t('journalVisual.nextActionHint')}</AppText>
+          <QuestCard entry={priority} />
+        </View>
+      ) : null}
       <StoryBoard />
-      <QuestSection empty={t('quests.empty.today')} entries={sections.dailies} title={t('quests.dashboard.today')} />
-      <QuestSection empty={t('quests.empty.weekly')} entries={sections.weeklies} title={t('quests.dashboard.weekly')} />
+      <QuestSection empty={t('quests.empty.today')} entries={withoutPriority(sections.dailies)} title={t('quests.dashboard.today')} />
+      <QuestSection empty={t('quests.empty.weekly')} entries={withoutPriority(sections.weeklies)} title={t('quests.dashboard.weekly')} />
       <QuestSection
         empty={t('quests.empty.accepted')}
-        entries={sections.acceptedSides}
+        entries={withoutPriority(sections.acceptedSides)}
         title={t('quests.dashboard.accepted')}
       />
-      <QuestSection empty={t('quests.empty.custom')} entries={sections.custom} title={t('quests.dashboard.custom')} />
+      <QuestSection empty={t('quests.empty.custom')} entries={withoutPriority(sections.custom)} title={t('quests.dashboard.custom')} />
       <SectionHeader title={t('quests.dashboard.recent')} />
       {recent.length === 0 ? (
         <AppText variant="caption">{t('quests.empty.completed')}</AppText>
@@ -214,6 +228,18 @@ function QuestSection({
 }
 
 const styles = StyleSheet.create({
+  toolbar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  toolbarButton: {
+    flexGrow: 1,
+    flexBasis: 160,
+  },
+  focus: {
+    gap: spacing.sm,
+  },
   filters: {
     gap: spacing.sm,
     paddingRight: spacing.lg,
@@ -226,7 +252,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.lineStrong,
-    maxWidth: 160,
+    maxWidth: 220,
   },
   filterSelected: {
     backgroundColor: colors.gold,

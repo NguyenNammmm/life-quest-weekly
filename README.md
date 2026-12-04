@@ -1,19 +1,19 @@
 # LifeQuest
 
-This fork adds a weekly deadline view to Home and Quests. Try it with a
-LifeQuest account in the [public demo](https://lifequest-tuan-nay.handy-frog-9434.chatgpt.site/).
-The demo uses the base project's shared Supabase backend. Changes to an
-existing character also appear in the original app.
+**[Mở bản demo LifeQuest](https://lifequest-weekly-studio.darkislet64.chatgpt.site/)** · [Đề 01 và kịch bản demo](docs/DE_01.md) · [Nghiên cứu thị trường và thiết kế](docs/THI_TRUONG_VA_THIET_KE.md) · [Kiểm thử và chấm điểm](docs/qa/QA-REDESIGN.md)
 
-See [Đề 01](docs/DE_01.md) for the research and evaluation plan. To check
-the deadline rules, run `npx tsx scripts/check-deadlines.ts`.
+Đăng nhập hoặc tạo tài khoản để chơi. Trên **Trang chủ**, người chơi thấy nhiệm vụ còn kịp làm, thời hạn và phần thưởng ngay khi mở ứng dụng. Họ có thể đặt một đích đến riêng cho tuần, xem lịch bảy ngày và hoàn thành việc trực tiếp. Trong **Nhiệm vụ**, hai bộ lọc cho biết việc nào đến hạn trong tuần và việc nào đã quá hạn. Kết quả ghi nhận đúng hạn hoặc sau hạn cùng EXP và vàng thực nhận.
+
+Demo dùng Supabase chung của dự án gốc. Tài khoản mới có dữ liệu riêng. Nếu đăng nhập bằng tài khoản LifeQuest cũ, thay đổi nhân vật và nhiệm vụ sẽ đồng bộ sang cả hai giao diện.
+
+![Trang chủ trên máy tính](docs/qa/home-desktop.png)
 
 **LifeQuest** is a dark fantasy RPG for real-life effort. Turn daily activities into quests, earn EXP and gold, level up a character, unlock skills on a branching tree, buy equipment, clear a Story campaign, and track achievements — with a **cloud save per account** (Supabase Auth + Postgres).
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/home.png" alt="LifeQuest Home" width="280" /><br/><sub>Home</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/quests.png" alt="LifeQuest Quests" width="280" /><br/><sub>Quests</sub></td>
+    <td align="center" width="50%"><img src="docs/qa/home-mobile.png" alt="Hành trình tuần này trên điện thoại" width="280" /><br/><sub>Trang chủ</sub></td>
+    <td align="center" width="50%"><img src="docs/qa/journal-mobile.png" alt="Sổ nhiệm vụ trên điện thoại" width="280" /><br/><sub>Nhiệm vụ</sub></td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="docs/screenshots/character.png" alt="LifeQuest Character" width="280" /><br/><sub>Character</sub></td>

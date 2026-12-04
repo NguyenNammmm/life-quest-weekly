@@ -41,6 +41,19 @@ export function entryDeadline(entry: QuestEntry): string | null {
   return deadlineForPeriod(quest, occurrence?.periodKey ?? null);
 }
 
+/** Time remaining to the exclusive local midnight for a date-only deadline. */
+export function closingWindow(
+  due: string | null,
+  now: Date,
+): 'dueToday' | 'withinSixHours' | 'withinThreeHours' | null {
+  if (due !== localDateKey(now)) return null;
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const hours = (midnight.getTime() - now.getTime()) / 3_600_000;
+  if (hours <= 3) return 'withinThreeHours';
+  if (hours <= 6) return 'withinSixHours';
+  return 'dueToday';
+}
+
 /** Date-only deadlines end at the end of the device's local calendar day. */
 export function deadlineStatus(entry: QuestEntry, now: Date): 'soon' | 'overdue' | null {
   const { quest, occurrence } = entry;

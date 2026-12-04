@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   completionTiming,
+  closingWindow,
   deadlineEntries,
   deadlineForPeriod,
   deadlineStatus,
@@ -9,6 +10,13 @@ import {
 } from '../src/domain/services/deadlineService';
 import { createQuest } from '../src/domain/services/questService';
 import type { QuestEntry } from '../src/domain/services/questService';
+
+assert.equal(closingWindow('2026-12-04', new Date(2026, 11, 4, 12)), 'dueToday');
+assert.equal(closingWindow('2026-12-04', new Date(2026, 11, 4, 18)), 'withinSixHours');
+assert.equal(closingWindow('2026-12-04', new Date(2026, 11, 4, 21)), 'withinThreeHours');
+assert.equal(closingWindow('2026-12-04', new Date(2026, 11, 5)), null);
+assert.equal(closingWindow('2026-12-05', new Date(2026, 11, 4, 23, 59)), null);
+assert.equal(closingWindow(null, new Date(2026, 11, 4)), null);
 
 const make = (id: string, dueOn: string | null): QuestEntry => ({
   quest: createQuest({

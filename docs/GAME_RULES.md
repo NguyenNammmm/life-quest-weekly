@@ -195,6 +195,8 @@ Each battle is turn-based. The player chooses Attack, Skill, or Run. Attack deal
 
 ## Date-only deadline display
 
+On its due day, an open quest shows a reminder on Home and in the journal. The label changes when six hours and three hours remain until local midnight. A player may save a short weekly intention under that week's Monday date. The intention is personal to the account and has no effect on rewards.
+
 A one-time quest with a due date is due through the end of that date in device local time; it is overdue from the following local day. This week means today through Sunday inclusive. A one-time quest without a date has no deadline status. A saved daily occurrence ends on its period date and a saved weekly occurrence ends Sunday, unless an explicit due date falls within that particular period. An active system occurrence must match its assigned period; a saved completion can retain its original period after reassignment. Earlier open occurrences can appear in the overdue filter, but cannot be completed as the current occurrence.
 
 Timing uses the stored completion timestamp and available deadline. For one-time quests, a later edit makes timing unknown; the same applies to custom weekly quests, whose explicit deadline may have changed. The save does not snapshot the deadline or timezone, so historical labels use the current device timezone. Weekly counts include only saved entries with a deadline in the current week, not recurrence periods that were never created. This display does not change EXP, gold, recurrence or completion rules.

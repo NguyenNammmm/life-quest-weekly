@@ -1,7 +1,8 @@
 import { requireUserId, supabase, throwIfError } from '@/data/supabase/client';
 
-export async function getSetting(key: string): Promise<string | null> {
+export async function getSetting(key: string, expectedUserId?: string): Promise<string | null> {
   const userId = await requireUserId();
+  if (expectedUserId && userId !== expectedUserId) throw new Error('Account changed.');
   const { data, error } = await supabase
     .from('settings')
     .select('value')
@@ -12,8 +13,9 @@ export async function getSetting(key: string): Promise<string | null> {
   return data?.value ?? null;
 }
 
-export async function setSetting(key: string, value: string): Promise<void> {
+export async function setSetting(key: string, value: string, expectedUserId?: string): Promise<void> {
   const userId = await requireUserId();
+  if (expectedUserId && userId !== expectedUserId) throw new Error('Account changed.');
   const { error } = await supabase.from('settings').upsert(
     {
       player_id: userId,

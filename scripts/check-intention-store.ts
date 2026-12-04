@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import { useWeeklyIntentionStore as store } from '../src/stores/weeklyIntentionStore';
+
+const a = 'account-a:2026-12-07';
+const b = 'account-b:2026-12-07';
+const old = store.getState().begin(a, 'loading');
+store.getState().resolve(a, old, 'Old account');
+assert.equal(store.getState().value, 'Old account');
+const second = store.getState().begin(b, 'loading');
+assert.equal(store.getState().value, '');
+store.getState().resolve(a, old, 'Stale response');
+assert.equal(store.getState().value, '');
+store.getState().resolve(b, second, 'New account');
+const saving = store.getState().begin(b, 'saving');
+const nextWeek = store.getState().begin('account-b:2026-12-14', 'loading');
+store.getState().resolve(b, saving, 'Late save');
+assert.equal(store.getState().value, '');
+store.getState().fail('account-b:2026-12-14', nextWeek);
+assert.equal(store.getState().status, 'error');
+console.log('Intention scope and stale response checks passed.');
